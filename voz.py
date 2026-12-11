@@ -10,7 +10,7 @@ Instalación:  pip install SpeechRecognition pyttsx3 PyAudio
   (Linux: sudo apt install espeak portaudio19-dev;  el reconocimiento de Google necesita internet.)
 """
 from __future__ import annotations
-import queue, re, sys, threading
+import os, queue, re, subprocess, sys, threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -32,6 +32,17 @@ try:
 except ImportError:  # pragma: no cover
     pyttsx3 = None
 
+WINDOWS = sys.platform.startswith("win")
+# En Windows se usa el sintetizador del sistema (SAPI) vía PowerShell: no depende de pyttsx3 ni de hilos COM.
+_PS_HABLAR = r"""
+Add-Type -AssemblyName System.Speech
+$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$es = $s.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -like 'es*' } | Select-Object -First 1
+if ($es) { $s.SelectVoice($es.VoiceInfo.Name) }
+$s.Rate = [int]$env:VOZ_RATE
+$s.Speak($env:VOZ_TEXTO)
+"""
+
 
 # ============================ 1. VOZ ==========================================
 class VozNoDisponible(Exception):
@@ -44,12 +55,35 @@ class Voz:
         self._hilo: Optional[threading.Thread] = None
 
     entrada_disponible = property(lambda self: sr is not None)
-    salida_disponible = property(lambda self: pyttsx3 is not None)
+    salida_disponible = property(lambda self: WINDOWS or pyttsx3 is not None)
 
     # ---- texto → voz (un hilo dueño del motor; así no se bloquea la interfaz) ----
+    def _hablar_windows(self, texto: str) -> bool:
+        """Habla con SAPI vía PowerShell. True si funcionó; si no, guarda el motivo en error_salida."""
+        rate = max(-10, min(10, round((self.velocidad - 165) / 15)))
+        try:
+            r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", _PS_HABLAR],
+                               env={**os.environ, "VOZ_TEXTO": texto, "VOZ_RATE": str(rate)},
+                               capture_output=True, text=True, timeout=120, creationflags=0x08000000)
+        except (OSError, subprocess.SubprocessError) as e:
+            self.error_salida = f"PowerShell: {e}"
+            return False
+        if r.returncode != 0:
+            self.error_salida = f"PowerShell: {(r.stderr or r.stdout).strip()[:300]}"
+            return False
+        return True
+
     def _bucle(self):
         motor = None
         try:
+            if WINDOWS:
+                try:                                            # hilo propio: inicializa COM si hay comtypes
+                    import comtypes
+                    comtypes.CoInitialize()
+                except Exception:  # noqa: BLE001
+                    pass
+            if pyttsx3 is None:
+                raise RuntimeError("pyttsx3 no está instalado")
             motor = pyttsx3.init()
             motor.setProperty("rate", self.velocidad)
             for v in motor.getProperty("voices"):               # prefiere una voz en español
@@ -62,7 +96,9 @@ class Voz:
         while True:
             texto, evento = self._cola.get()
             try:
-                if motor is not None:
+                if WINDOWS and self._hablar_windows(texto):
+                    self.error_salida = None
+                elif motor is not None:                         # pyttsx3 (Linux/Mac, o respaldo en Windows)
                     motor.say(texto)
                     motor.runAndWait()
             except Exception as e:  # noqa: BLE001
@@ -71,8 +107,8 @@ class Voz:
                 evento.set()
 
     def hablar(self, texto: str, esperar: bool = False) -> bool:
-        """Dice `texto` en voz alta. False si pyttsx3 no está instalado."""
-        if pyttsx3 is None or not texto:
+        """Dice `texto` en voz alta. False si no hay ningún motor de voz disponible."""
+        if not (WINDOWS or pyttsx3 is not None) or not texto:
             return False
         if self._hilo is None or not self._hilo.is_alive():
             self._hilo = threading.Thread(target=self._bucle, daemon=True)
@@ -233,3 +269,4 @@ class Asistente:
             return Respuesta(f"No pude interpretar la meta «{meta}»: {e}", "No pude interpretar la pregunta.", "atras")
         texto, voz = informe_atras(items, reg, metas)
         return Respuesta(texto, voz, "atras")
+    

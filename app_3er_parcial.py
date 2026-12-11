@@ -225,6 +225,10 @@ class Aplicacion3(Aplicacion):
                     self.estado.set("Listo.")
         except queue.Empty:
             pass
+        err = self.voz.error_salida                              # la voz de salida falló: avisar en pantalla
+        if err and err != getattr(self, "_err_voz", None):
+            self._err_voz = err
+            self._log("⚠ Voz", f"No pude reproducir el audio: {err}")
         self.after(150, self._revisar_cola)
 
 
