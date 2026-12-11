@@ -15,11 +15,11 @@ _AQUI = Path(__file__).resolve().parent
 for _p in (_AQUI.parent, _AQUI):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from Arbol_Semantico import (Aplicacion, EJEMPLOS, Regla, _aleatoria, _modelos_tabla, a_texto,  # noqa: E402
+from Parcial_3.Arbol_Semantico import (Aplicacion, EJEMPLOS, Regla, _aleatoria, _modelos_tabla, a_texto,  # noqa: E402
                       analizar_base, atomos_de, tk)
-from inferencia import (analizar_meta, clausulas_de, demostrar, encadenar_adelante,  # noqa: E402
+from Parcial_3.inferencia import (analizar_meta, clausulas_de, demostrar, encadenar_adelante,  # noqa: E402
                         informe_adelante, informe_atras)
-from voz import Asistente, Voz, VozNoDisponible, interpretar_orden  # noqa: E402
+from Parcial_3.voz import Asistente, Voz, VozNoDisponible, interpretar_orden  # noqa: E402
 
 try:
     from tkinter import ttk

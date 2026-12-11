@@ -1,0 +1,14 @@
+{
+  "Prueba_1": {
+    "reglas": "Si llueve entonces el suelo está mojado\nSi el suelo está mojado entonces hay riesgo de resbalar\nLlueve\nsi llueve entonces hay nubes\nsi no trabajo entonces juego\nes día feriado\nsi es día feriado Entonces no trabajo",
+    "sinonimos": "",
+    "creado": "2026-12-11T13:43:38",
+    "modificado": "2026-12-11T13:43:38"
+  },
+  "Prueba_2": {
+    "reglas": "No es cierto que llueve y hace frío\nHace frío\nSi no llueve entonces salgo a correr\nmi puerta está cerrada\nsi mi puerta está cerrada Entonces no puedo entrar",
+    "sinonimos": "",
+    "creado": "2026-12-11T13:46:18",
+    "modificado": "2026-12-11T13:46:18"
+  }
+}

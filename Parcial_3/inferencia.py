@@ -24,7 +24,7 @@ _AQUI = Path(__file__).resolve().parent
 for _p in (_AQUI.parent, _AQUI):          # tableaux.py puede estar en la carpeta padre o en esta
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from Arbol_Semantico import (VAR, NOT, AND, OR, IMP, IFF, Not, And, Analizador, ErrorBase, ErrorSintaxis,  # noqa: E402
+from Parcial_3.Arbol_Semantico import (VAR, NOT, AND, OR, IMP, IFF, Not, And, Analizador, ErrorBase, ErrorSintaxis,  # noqa: E402
                       Regla, Tableau, TableauDemasiadoGrande, quitar_acentos, tokenizar)
 
 Literal = Tuple[str, bool]                 # ("p", True) = p ; ("p", False) = ¬p

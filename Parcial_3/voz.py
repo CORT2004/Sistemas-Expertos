@@ -19,9 +19,9 @@ _AQUI = Path(__file__).resolve().parent
 for _p in (_AQUI.parent, _AQUI):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from Arbol_Semantico import (ErrorBase, ErrorSintaxis, Tableau, TableauDemasiadoGrande,  # noqa: E402
+from Parcial_3.Arbol_Semantico import (ErrorBase, ErrorSintaxis, Tableau, TableauDemasiadoGrande,  # noqa: E402
                       analizar_base, a_texto, informe_plano, quitar_acentos)
-from inferencia import analizar_meta, informe_adelante, informe_atras  # noqa: E402
+from Parcial_3.inferencia import analizar_meta, informe_adelante, informe_atras  # noqa: E402
 
 try:
     import speech_recognition as sr
